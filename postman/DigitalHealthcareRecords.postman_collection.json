@@ -1,0 +1,245 @@
+{
+  "info": {
+    "name": "Digital Healthcare Records API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "token", "value": "" },
+    { "key": "patientId", "value": "" },
+    { "key": "clinicianId", "value": "" },
+    { "key": "appointmentId", "value": "" },
+    { "key": "recordId", "value": "" },
+    { "key": "prescriptionId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Auth - Login Admin",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"Password123!\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "Auth - Register Patient",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"New Patient\",\n  \"email\": \"newpatient@example.com\",\n  \"password\": \"Password123!\",\n  \"role\": \"patient\",\n  \"phone\": \"+91-9111111111\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/register"
+      }
+    },
+    {
+      "name": "Auth - Me",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/auth/me"
+      }
+    },
+    {
+      "name": "Admin - List Users",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/admin/users"
+      }
+    },
+    {
+      "name": "Admin - Add Clinician",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Dr. Neha Rao\",\n  \"email\": \"neha.rao@example.com\",\n  \"password\": \"Password123!\",\n  \"phone\": \"+91-9222222222\",\n  \"specialty\": \"Cardiology\",\n  \"licenseNumber\": \"MED-2026-002\",\n  \"qualifications\": [\"MBBS\", \"DM Cardiology\"],\n  \"availability\": [\n    { \"dayOfWeek\": 2, \"startTime\": \"09:00\", \"endTime\": \"12:00\", \"slotMinutes\": 30 }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/api/admin/clinicians"
+      }
+    },
+    {
+      "name": "Admin - Block User",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"isBlocked\": true\n}" },
+        "url": "{{baseUrl}}/api/admin/users/{{patientId}}/block"
+      }
+    },
+    {
+      "name": "Admin - Assign Patient",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"clinicianId\": \"{{clinicianId}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/clinicians/assign"
+      }
+    },
+    {
+      "name": "Clinicians - List",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/clinicians"
+      }
+    },
+    {
+      "name": "Clinician - Daily Schedule",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/clinicians/{{clinicianId}}/schedule?date=2026-05-29"
+      }
+    },
+    {
+      "name": "Appointments - Book",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"patient\": \"{{patientId}}\",\n  \"clinician\": \"{{clinicianId}}\",\n  \"startTime\": \"2026-06-01T10:00:00.000Z\",\n  \"endTime\": \"2026-06-01T10:30:00.000Z\",\n  \"reason\": \"Routine consultation\"\n}"
+        },
+        "url": "{{baseUrl}}/api/appointments"
+      }
+    },
+    {
+      "name": "Appointments - Conflict Check",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"patient\": \"{{patientId}}\",\n  \"clinician\": \"{{clinicianId}}\",\n  \"startTime\": \"2026-06-01T10:15:00.000Z\",\n  \"endTime\": \"2026-06-01T10:45:00.000Z\",\n  \"reason\": \"Should return 409 if previous booking exists\"\n}"
+        },
+        "url": "{{baseUrl}}/api/appointments"
+      }
+    },
+    {
+      "name": "Appointments - Cancel",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"cancelled\",\n  \"cancellationReason\": \"Patient requested reschedule\"\n}"
+        },
+        "url": "{{baseUrl}}/api/appointments/{{appointmentId}}/status"
+      }
+    },
+    {
+      "name": "EMR - Patient Records",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/emr/patient/{{patientId}}"
+      }
+    },
+    {
+      "name": "EMR - Create Record",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"patient\": \"{{patientId}}\",\n  \"clinician\": \"{{clinicianId}}\",\n  \"visitNotes\": \"Patient reports fever and fatigue for two days.\",\n  \"diagnoses\": [\"Viral fever\"],\n  \"medications\": [\"Paracetamol 500mg\"],\n  \"labResults\": [{ \"testName\": \"Temperature\", \"result\": \"101\", \"unit\": \"F\" }]\n}"
+        },
+        "url": "{{baseUrl}}/api/emr"
+      }
+    },
+    {
+      "name": "Prescriptions - Create",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"patient\": \"{{patientId}}\",\n  \"clinician\": \"{{clinicianId}}\",\n  \"medicines\": [\n    { \"name\": \"Paracetamol\", \"dosage\": \"500mg\", \"frequency\": \"Twice daily\", \"duration\": \"3 days\", \"notes\": \"After food\" }\n  ],\n  \"notes\": \"Drink fluids and rest.\"\n}"
+        },
+        "url": "{{baseUrl}}/api/prescriptions"
+      }
+    },
+    {
+      "name": "Prescriptions - History",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/prescriptions/patient/{{patientId}}"
+      }
+    },
+    {
+      "name": "Prescriptions - Fulfill",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/prescriptions/{{prescriptionId}}/fulfill"
+      }
+    },
+    {
+      "name": "Admin - Appointment Report",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/admin/reports/appointments"
+      }
+    },
+    {
+      "name": "Admin - Audit Logs",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/admin/audit-logs"
+      }
+    },
+    {
+      "name": "Admin - Metrics",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/admin/metrics"
+      }
+    }
+  ]
+}
